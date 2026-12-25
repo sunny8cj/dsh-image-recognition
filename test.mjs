@@ -24,7 +24,7 @@ const slots={}
 plugin.apply({slots:{inject:(n,f)=>f(),register:(meta,comp)=>slots[meta.name]=comp}})
 const html=slots.main().srcDoc
 assert.ok(slots['sidebar.panellist'])
-assert.ok(html.includes('field-kit/detect')&&!html.includes('modeSelect'))
+assert.ok(html.includes('image-recognition/detect')&&!html.includes('modeSelect'))
 new Function(html.split('<script>')[1].split('</script>')[0])
 console.log('PASS native host, model, image, bounds, auth, slots, page')
 

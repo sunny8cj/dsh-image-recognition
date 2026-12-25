@@ -185,7 +185,7 @@ if(i>=0&&!await view(i))continue
 refresh();q('#out').hidden=true
 q('#run').textContent='正在识别 '+(n+1)+' / '+ids.length+'…';info.textContent='AI 正在分析当前图片，请稍候…';q('#reply').textContent=''
 try{
-let response=await fetch('field-kit/detect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,image:src.toDataURL('image/jpeg',.94)})})
+let response=await fetch('image-recognition/detect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,image:src.toDataURL('image/jpeg',.94)})})
 let data=await response.json()
 if(!response.ok)throw Error(data.error)
 

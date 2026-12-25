@@ -1,0 +1,15 @@
+node_modules/
+.env*
+*.log
+*.tgz
+*.zip
+*.jpeg
+*.jpg
+*.webp
+*.png
+!docs/preview.png
+!docs/review.png
+annotations.json
+.DS_Store
+
+!src/site.jpg

@@ -1,5 +1,5 @@
 {
-  "name": "dsh-field-kit",
+  "name": "dsh-image-recognition",
   "version": "1.0.0",
   "description": "图像识别 · DeepSeek Harness 原生现场图片识别与标注插件",
   "type": "module",
