@@ -1,0 +1,281 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图像识别</title><style>body{margin:2% auto;padding:0 2%;max-width:1360px;color-scheme:light dark}#hardhat canvas{max-height:none}button:disabled{opacity:.5}</style><div id="hardhat">
+<style>
+#hardhat{--ink:light-dark(#152b38,#edf6fa);--paper:light-dark(white,#202930);--line:light-dark(#d9e2e6,#435159);--soft:light-dark(#f2f6f7,#151e24);--dim:light-dark(#546b76,#b5c8cf);background:var(--soft);color:var(--ink);font:14px/1.55 system-ui;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#hardhat *{box-sizing:border-box;min-width:0}
+#hardhat header,#hardhat .bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#hardhat header{background:var(--paper);padding:16px 18px;font-size:17px}
+#hardhat small{font-size:12px;color:var(--dim);overflow-wrap:anywhere}
+#hardhat .layout{display:grid;grid-template-columns:minmax(230px,29%) 1fr;gap:12px;padding:12px}
+#hardhat section{background:var(--paper);border-radius:13px;border:1px solid var(--line);padding:15px;display:flex;flex-direction:column;gap:13px}
+#hardhat :is(input,select,textarea,button){font:inherit;color:inherit;accent-color:#008572}
+#hardhat :is(input:not([type=checkbox]),select,textarea){width:100%;display:block;margin-top:5px}
+#hardhat :is(select,textarea,input[type=text],button){background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+#hardhat button{cursor:pointer;font-size:13px}
+#hardhat button:hover{border-color:#00967d}
+#hardhat button#run{background:#006f60;color:white;padding:10px;font-weight:600}
+#hardhat button#run:disabled{opacity:1;background:#43665f}
+#hardhat canvas,#hardhat img{display:block;width:100%;height:auto;border-radius:9px}
+#hardhat canvas{touch-action:none;cursor:crosshair}
+#hardhat canvas,#hardhat img{width:auto;height:auto;max-width:100%;max-height:min(320px,40vh);align-self:center;margin-inline:auto}
+#hardhat #gallery{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+#hardhat [hidden]{display:none!important}
+#hardhat .push{margin-left:auto}
+#hardhat .note{background:var(--soft);padding:10px;border-radius:9px;overflow-wrap:anywhere}
+#hardhat .tag{background:light-dark(#dcf6ee,#15453f);color:light-dark(#00604d,#abf6e1);padding:3px 9px;border-radius:20px;font-size:12px}
+@media(max-width:640px){#hardhat .layout{grid-template-columns:1fr}}
+#hardhat #stage{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);padding:8px;border-radius:12px}
+#hardhat #stage button{font-size:24px;line-height:1;padding:12px 8px}
+#hardhat #stage canvas{max-width:calc(100% - 80px);flex:none}
+#hardhat #queue{display:grid;grid-auto-rows:38px;gap:4px;max-height:122px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#hardhat #queue:empty{display:none}
+#queue div{display:flex;gap:4px}
+#hardhat .strict{position:relative}
+#hardhat #help{padding:0;width:19px;height:19px;border-radius:50%;font:bold 12px system-ui;cursor:help;margin:0 6px}
+#hardhat #guidance{display:none;position:absolute;z-index:5;top:22px;left:0;width:min(290px,72vw);padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 22px #0002;line-height:1.55;color:var(--ink)}
+#hardhat #help:is(:hover,:focus)+#guidance,#hardhat #guidance:hover{display:grid;gap:7px}
+#hardhat #guidance strong{color:light-dark(#006f60,#80e2cb)}
+#hardhat #queue .item{text-align:left;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hardhat #queue [aria-current=true]{border-color:#008572;background:var(--soft)}
+#hardhat details button{margin:4px 0;text-align:left;width:100%}
+#hardhat #gallery{display:block}
+#hardhat #stage.large{position:fixed;inset:0;z-index:10;background:#13222a}
+#hardhat #stage.large canvas{max-height:88vh;width:auto}
+#hardhat #closeZoom{position:absolute;top:8px;right:10px;font-size:14px!important}
+</style>
+<header><b>图像识别</b><span class="tag">DSH 默认模型</span></header>
+<div class="layout"><section>
+<b>识别设置</b>
+<div class="bar"><button id="pick">＋ 选择图片</button><button id="demo">示例图</button></div>
+<input hidden multiple type="file" accept="image/png,image/jpeg,image/webp" aria-label="选择现场图片">
+<small id="hint">可多次追加图片，点击 × 移除单张。</small>
+<div id="queue"></div>
+<small>发送后，图片将交给 DSH 默认模型。请确认有权上传，结果需人工复核。</small><label>识别目标<select id="goal"><option>安全帽</option><option>安全带</option><option>安全帽和安全带</option><option>自定义</option></select></label>
+<input hidden type="text" aria-label="自定义目标" placeholder="输入目标名称" maxlength="40">
+<label>物体颜色<select id="objectColor"><option>不限</option><option>黄色</option><option>红色</option><option>蓝色</option></select></label>
+<div class="strict"><label for="strictness">判断严格度</label> <button id="help" aria-label="查看严格度说明" aria-describedby="guidance">?</button><small role="tooltip" id="guidance"></small><output></output><input id="strictness" type="range" min="0" max="100" value="45" aria-describedby="guidance"></div>
+<label>AI 识别要求<textarea rows="3" maxlength="600" placeholder="例如，只框出戴在头上的安全帽"></textarea></label>
+<select id="examples" aria-label="常用要求"><option value="">常用要求 · 选择填入</option></select>
+<button class="main" id="run">发送并识别 ↑</button>
+<button hidden id="single">仅识别当前图片</button>
+<small>识别会使用所选平台的模型额度。结果将替换原标注，请人工复核。</small><small id="reply" aria-live="polite"></small></section><section>
+<div class="bar"><b>标注预览</b><label class="push"><input type="checkbox" checked> 显示标注</label><button id="json">导出 JSON</button><button id="save">导出 PNG ↓</button></div>
+<div id="gallery" hidden><select id="list" aria-label="查看图片"></select></div>
+<small id="name"></small>
+<div id="stage"><button hidden id="prev" aria-label="上一张">‹</button>
+<canvas aria-label="标注图，点击放大"></canvas>
+<button hidden id="next" aria-label="下一张">›</button><button hidden id="closeZoom">退出放大 ×</button></div>
+<div class="bar"><b id="count" aria-live="polite"></b><small>点击放大 · 拖动补框 · 拖框移动 · 拖角缩放</small><button id="erase" aria-pressed="false">删除标注</button><button class="push" id="undo">撤销</button></div>
+<div class="note" id="info" aria-live="polite"></div>
+<small>AI 定位可能有偏差，请人工核对。重新识别会覆盖手工框。</small><div id="out" hidden><small>如果下载未启动，请右键或长按下图保存。</small><img alt="可保存的标注图"></div>
+</section></div></div>
+<script>
+(()=>{
+const root=document.getElementById('hardhat'),q=s=>root.querySelector(s),c=q('canvas'),g=c.getContext('2d'),src=document.createElement('canvas'),a=src.getContext('2d'),custom=q('[type=text]'),goal=q('#goal'),target={get value(){return goal.value==='自定义'?custom.value:goal.value}},color=q('#objectColor'),level=q('[type=range]'),msg=q('textarea[maxlength]'),show=q('[type=checkbox]'),file=q('[type=file]'),info=q('#info');
+goal.onchange=()=>{custom.hidden=goal.value!=='自定义'}
+const palette={green:'#008842',red:'#d52c26',yellow:'#b47900',blue:'#1664cc',orange:'#db5900',purple:'#7548cd'}
+for(const [name,goalName,words] of [
+['双色检查','安全帽和安全带','逐人框出全身。两项都戴用绿色框，只戴一项用红色框，两项都没戴用红色框。遮挡无法判断用橙色框。'],
+['只标异常','安全帽','仅对明确未戴安全帽的人，用红色箭头指向头部，写“未戴安全帽”。'],
+['安全带挂点','安全带','检查安全带和挂钩连接。明确未挂用红框，挂点不可见用橙框标注待复核。'],
+['按区域检查',null,'只检查画面左半边的人，忽略背景和地面放置的装备。'],
+['汇总人数',null,'在摘要分别统计已佩戴、未佩戴、无法判断的人数，并说明遮挡位置。']]){
+const opt=new Option(name,words);opt.dataset.goal=goalName||'';q('#examples').add(opt)}
+q('#examples').onchange=e=>{
+const menu=e.target,chosen=menu.selectedOptions[0]
+if(!chosen.value)return
+if(chosen.dataset.goal){goal.value=chosen.dataset.goal;goal.onchange()}
+msg.value=chosen.value;menu.selectedIndex=0;msg.focus();msg.scrollTop=0
+}
+let boxes=[],history=[],start=null,version=0;
+const example=new Image()
+example.src='site.jpg'
+async function sample(){
+ const id=++version
+ try{
+  await example.decode()
+  if(id!==version||active>=0)return
+  src.width=example.naturalWidth;src.height=example.naturalHeight
+  a.drawImage(example,0,0);load('配电箱巡检 · 现场示例')
+ }catch{info.textContent='无法加载示例，请选择本地图片。'}
+}
+function load(name){c.width=src.width;c.height=src.height;if(stage.classList.contains('large'))zoom(true);q('#name').textContent=name+'　'+c.width+' × '+c.height;boxes=[];history=[];paint();info.textContent='图片已就绪，请在左侧发送识别要求。';q('#reply').textContent=''}
+function paint(force=false){g.drawImage(src,0,0);q('#out').hidden=true;q('#count').textContent='AI 标注 '+boxes.filter(b=>b[4]!=='人工').length+'　人工 '+boxes.filter(b=>b[4]==='人工').length;
+if(!show.checked&&!force)return;
+let f=Math.max(1,Math.round(c.width/42));g.font='bold '+f+'px sans-serif';g.lineWidth=Math.max(1,f/7);
+boxes.forEach(([x,y,w,h,k,arrow,category,tone],i)=>{
+g.strokeStyle=g.fillStyle=palette[tone]||(arrow?'#bd2c19':k==='人工'?'#7548cd':'#006b57')
+let label=arrow?k:(category||k)+' '+(i+1),W=Math.min(c.width,g.measureText(label).width+.65*f),H=f*1.5
+let Y=y>=H?y-H:y,X=Math.max(0,Math.min(x,c.width-W))
+if(arrow){
+const above=y>=H+2*f||c.height-y-h<2*f+H,sign=above?1:-1
+const tx=x+w/2,ty=above?y:y+h
+X=Math.max(0,Math.min(tx-W/2,c.width-W))
+Y=Math.max(0,Math.min(c.height-H,above?ty-H-2.4*f:ty+2.4*f))
+g.beginPath();g.moveTo(tx,above?Y+H:Y);g.lineTo(tx,ty-sign*.5*f);g.stroke()
+g.beginPath();g.moveTo(tx,ty);g.lineTo(tx-.42*f,ty-sign*.8*f);g.lineTo(tx+.42*f,ty-sign*.8*f);g.fill()
+}else g.strokeRect(x,y,w,h)
+g.fillRect(X,Y,W,H);g.fillStyle='white';g.fillText(label,X+.3*f,Y+f*1.1,W-.55*f)
+})}
+let items=[],active=-1,locked=false
+const list=q('#list')
+async function removeItem(i){
+if(locked)return
+stash();items.splice(i,1);q('#reply').textContent=''
+if(i<active)active--
+else if(i===active){
+active=-1
+if(!items.length)sample()
+else {lock(true);try{for(let j=0;j<items.length;j++)if(await view((i+j)%items.length))break
+if(active<0){sample();q('#reply').textContent='剩余图片无法读取，请重新选择'}}finally{lock(false)}}
+}
+refresh()
+}
+function refresh(){
+q('#prev').hidden=q('#next').hidden=items.length<2
+q('#queue').replaceChildren(...items.map((v,i)=>{
+const row=document.createElement('div'),b=document.createElement('button'),del=document.createElement('button')
+b.className='item';b.textContent=(i+1)+' · '+v.status+' · '+v.file.name;b.title=v.file.name;b.setAttribute('aria-current',String(i===active));b.onclick=()=>navigate(i)
+del.textContent='×';del.setAttribute('aria-label','移除 '+v.file.name);del.onclick=()=>removeItem(i)
+b.disabled=del.disabled=locked;row.append(b,del);return row}))
+
+q('#gallery').hidden=items.length<2
+q('#single').hidden=items.length<2
+q('#prev').disabled=locked||active<=0;q('#next').disabled=locked||active>=items.length-1
+list.replaceChildren(...items.map((v,i)=>new Option((i+1)+' / '+items.length+' · '+v.status+' · '+v.file.name,i)))
+list.selectedIndex=active
+q('#run').textContent=items.length>1?'识别全部 '+items.length+' 张 ↑':'发送并识别 ↑'
+}
+function lock(on){
+locked=on;root.querySelectorAll('button,input,select,textarea').forEach(x=>x.disabled=on)
+c.style.pointerEvents=on?'none':'';refresh()
+}
+function stash(){
+if(active>=0)Object.assign(items[active],{boxes,history,summary:info.textContent})
+}
+async function view(i){
+if(active===i)return true
+stash()
+const item=items[i]
+try{
+const im=await createImageBitmap(item.file),s=Math.min(1,3200/Math.max(im.width,im.height))
+src.width=Math.max(1,Math.round(im.width*s));src.height=Math.max(1,Math.round(im.height*s))
+a.drawImage(im,0,0,src.width,src.height);im.close()
+active=i;load(item.file.name);boxes=item.boxes||[];history=item.history||[]
+if(item.summary)info.textContent=item.summary
+paint();return true
+}catch{item.status='读取失败';return false}
+}
+async function navigate(i){
+if(locked||!items[i])return
+const note=q('#reply').textContent
+lock(true)
+try{q('#reply').textContent=await view(i)?note:'无法读取 '+items[i].file.name+'，保留上一张图。'}finally{lock(false)}
+}
+list.onchange=()=>navigate(list.selectedIndex)
+q('#prev').onclick=()=>navigate(active-1);q('#next').onclick=()=>navigate(active+1)
+async function run(all=true){
+if(locked)return
+if(!target.value.trim()){info.textContent='请填写识别目标';return}
+let task='目标：'+target.value+'，装备本身的颜色筛选：'+color.value+'，判断严格度 '+level.value+'/100。'+strategy()[2]+'。补充要求：'+msg.value
+const ids=all&&items.length?items.map((_,i)=>i):[active]
+let done=0
+lock(true)
+try{for(const [n,i] of ids.entries()){
+if(i>=0&&!await view(i))continue
+refresh();q('#out').hidden=true
+q('#run').textContent='正在识别 '+(n+1)+' / '+ids.length+'…';info.textContent='AI 正在分析当前图片，请稍候…';q('#reply').textContent=''
+try{
+let response=await fetch('field-kit/detect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,image:src.toDataURL('image/jpeg',.94)})})
+let data=await response.json()
+if(!response.ok)throw Error(data.error)
+
+boxes=data.boxes.map(([x,y,r,b,k,tone])=>[x*c.width/1000,y*c.height/1000,(r-x)*c.width/1000,(b-y)*c.height/1000,k.replace(/^箭头[：:]/,'').slice(0,16),/^箭头[：:]/.test(k),null,tone])
+history=[];show.checked=true;paint();info.textContent=data.summary;done++;if(items[i])items[i].status='已完成'
+}catch(e){if(items[i])items[i].status='失败';info.textContent='识别未更新，保留原图及已有标注。'+e.message;if(e.message==='已取消'){stash();break}}
+stash()
+}}finally{lock(false);q('#reply').textContent='成功 '+done+' / '+ids.length+' 张'+(done<ids.length?' · 失败 '+(ids.length-done)+' 张':'');if(items.length<2)q('#run').textContent='重新识别 ↑'}
+}
+q('#single').onclick=()=>run(false)
+q('#pick').onclick=()=>file.click();q('#demo').onclick=()=>{items=[];active=-1;refresh();sample()}
+file.onchange=async()=>{
+if(!file.files.length)return
+const old=items,idx=active
+items=old.concat(Array.from(file.files,f=>({file:f,status:'待识别'})));file.value='';lock(true)
+try{for(let i=old.length;i<items.length;i++)if(await view(i))return
+items=old;active=idx;q('#reply').textContent='图片读取失败，保留原来的图片。'
+}finally{lock(false)}}
+function strategy(value=+level.value){
+if(value<35)return ['宽松','0–34 适合初筛。尽量找出疑似目标，可能多报。','优先减少漏检，有可见线索但证据不足的目标标为待复核，不作确定判断']
+if(value<70)return ['均衡','35–69 适合日常巡检，建议先用 45。遮挡不清的单独说明。','根据清晰可见的特征判断，遮挡或证据不足时在摘要中列为待复核']
+return ['严格','70–100 适合减少误报。只确认特征清晰的目标，可能漏掉远处或模糊的目标。','仅对证据清晰完整的目标作出判断，模糊或局部遮挡导致证据不足时只在摘要说明，不计入确认数']
+}
+level.oninput=()=>{
+const [name]=strategy()
+q('output').textContent=level.value+'/100 · '+name
+q('#guidance').replaceChildren(...[0,35,70].map(n=>{
+const [title,desc]=strategy(n),line=document.createElement(title===name?'strong':'span')
+line.textContent=title+' · '+desc;return line
+}),'严格度控制判断所需的证据，不代表识别准确率。')
+}
+level.oninput();q('#run').onclick=run;
+msg.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();run()}};
+show.onchange=()=>paint();
+function point(e){let r=c.getBoundingClientRect();return [Math.max(0,Math.min(c.width,(e.clientX-r.left)*c.width/r.width)),Math.max(0,Math.min(c.height,(e.clientY-r.top)*c.height/r.height))]}
+const stage=q('#stage')
+let erase=false,drag
+function zoom(on){
+stage.classList.toggle('large',on);q('#closeZoom').hidden=!on
+c.style.width=on?Math.min(innerWidth-120,innerHeight*.88*c.width/c.height)+'px':''
+}
+q('#closeZoom').onclick=()=>zoom(false)
+window.addEventListener('resize',()=>{if(stage.classList.contains('large'))zoom(true)})
+window.addEventListener('keydown',e=>{if(e.key==='Escape')zoom(false)})
+q('#erase').onclick=()=>{erase=!erase;q('#erase').textContent=erase?'退出删除':'删除标注';q('#erase').setAttribute('aria-pressed',erase)}
+function hit(x,y){
+let radius=9*c.width/c.getBoundingClientRect().width
+for(let i=boxes.length-1;i>=0;i--){
+let [l,t,w,h,k]=boxes[i]
+if(k!=='人工'||erase)continue
+for(let X of [l,l+w])for(let Y of [t,t+h])if(Math.hypot(X-x,Y-y)<Math.min(radius,w*.35,h*.35))return {i,anchor:[X===l?l+w:l,Y===t?t+h:t]}
+}
+return {i:boxes.findLastIndex(([l,t,w,h,k])=>(erase||k==='人工')&&x>=l&&x<=l+w&&y>=t&&y<=t+h)}
+}
+c.onpointerdown=e=>{if(locked||start)return;start=point(e);drag={...hit(...start),before:boxes.slice(),id:e.pointerId};c.setPointerCapture(e.pointerId)}
+function update(e){
+let [x,y]=point(e),[u,v]=start,dx=x-u,dy=y-v
+if(Math.hypot(dx,dy)*c.getBoundingClientRect().width/c.width<4&&!drag.moved)return
+drag.moved=true
+if(erase||!show.checked)return
+let {i,anchor,before}=drag;boxes=before.slice()
+if(i>=0&&!anchor){
+let [l,t,w,h,...rest]=before[i]
+boxes[i]=[Math.max(0,Math.min(c.width-w,l+dx)),Math.max(0,Math.min(c.height-h,t+dy)),w,h,...rest]
+}else{
+let [X,Y]=anchor||start
+if(Math.min(Math.abs(x-X),Math.abs(y-Y))>2)boxes[i<0?boxes.length:i]=[Math.min(x,X),Math.min(y,Y),Math.abs(x-X),Math.abs(y-Y),...(i<0?['人工',false,target.value.trim()||'人工']:before[i].slice(4))]
+}
+paint()
+}
+c.onpointermove=e=>{if(!start){const h=hit(...point(e));c.style.cursor=erase?'not-allowed':h.anchor?'nwse-resize':h.i>=0?'move':'crosshair'}else if(e.pointerId===drag.id)update(e)}
+c.onpointercancel=()=>{if(start)boxes=drag.before;start=null;paint()}
+c.onpointerup=e=>{
+if(!start||drag.id!==e.pointerId)return
+update(e);start=null
+if(!drag.moved){
+if(!erase){zoom(!stage.classList.contains('large'));return}
+if(drag.i<0||!show.checked)return
+boxes.splice(drag.i,1)
+}else if(erase||!show.checked)return
+history.push(drag.before);paint()
+}
+q('#undo').onclick=()=>{boxes=history.pop()||boxes;paint()};
+q('#save').onclick=()=>{paint(true);let url=c.toDataURL();paint();q('img').src=url;q('#out').hidden=false;let link=document.createElement('a');link.href=url;link.download='巡检标注.png';link.click()};
+q('#json').onclick=()=>{
+const result={image:q('#name').textContent,width:c.width,height:c.height,annotations:boxes.map(([x,y,w,h,k,arrow,label,tone])=>({color:tone||(k==='人工'?'purple':arrow?'red':'green'),label:label||k,kind:arrow?'arrow':'box',source:k==='人工'?'manual':'ai',xywh:[x,y,w,h].map(Math.round)}))}
+const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));link.download='annotations.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)}
+sample()
+})()
+</script>
+
+
+
