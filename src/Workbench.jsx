@@ -139,9 +139,6 @@ function Page() {
                 </div>
               ))}
             </div>
-            <small>
-              发送后，图片将交给 DSH 默认模型。请确认有权上传，结果需人工复核。
-            </small>
             <label>
               识别目标
               <select
@@ -339,21 +336,21 @@ function Page() {
               <button
                 className="push"
                 disabled={locked}
+                title="撤销标注"
+                aria-label="撤销标注"
                 onClick={() => editor.current.undo()}
               >
-                撤销
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+                  strokeLinejoin="round" aria-hidden="true" style={{ display: "block" }}>
+                  <path d="M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v2" />
+                </svg>
               </button>
             </div>
             <div className="note" aria-live="polite">
               {state.info}
             </div>
             <small>AI 定位可能有偏差，请人工核对。重新识别会覆盖手工框。</small>
-            {state.url && (
-              <div>
-                <small>如果下载未启动，请右键或长按下图保存。</small>
-                <img src={state.url} alt="可保存的标注图" />
-              </div>
-            )}
           </section>
         </div>
       </div>

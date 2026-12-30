@@ -242,3 +242,10 @@
   margin: 16px auto;
   max-width: 1360px;
 }
+
+#dsh-inspect #stage button:disabled {
+  cursor: not-allowed;
+  opacity: 0.32;
+  border-color: transparent;
+  background: var(--soft);
+}

@@ -52,7 +52,6 @@ function createEditor(c, options, setState) {
   }
   function paint(force = false) {
     g.drawImage(src, 0, 0);
-    ui.url = null;
     ui.count =
       "AI 标注 " +
       boxes.filter((b) => b[4] !== "人工").length +
@@ -197,7 +196,6 @@ function createEditor(c, options, setState) {
         if (controller.signal.aborted) break;
         if (i >= 0 && !(await view(i))) continue;
         refresh();
-        ui.url = null;
         ui.progress = "正在识别 " + (n + 1) + " / " + ids.length + "…";
         ui.info = "AI 正在分析当前图片，请稍候…";
         ui.reply = "";
@@ -416,8 +414,6 @@ function createEditor(c, options, setState) {
     paint(true);
     let url = c.toDataURL();
     paint();
-    ui.url = url;
-    refresh();
     let link = document.createElement("a");
     link.href = url;
     link.download = "巡检标注.png";
