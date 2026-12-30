@@ -1,0 +1,244 @@
+#dsh-inspect {
+  --ink: light-dark(#152b38, #edf6fa);
+  --paper: light-dark(white, #202930);
+  --line: light-dark(#d9e2e6, #435159);
+  --soft: light-dark(#f2f6f7, #151e24);
+  --dim: light-dark(#546b76, #b5c8cf);
+  background: var(--soft);
+  color: var(--ink);
+  font: 14px/1.55 system-ui;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+#dsh-inspect * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+#dsh-inspect header,
+#dsh-inspect .bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+#dsh-inspect header {
+  background: var(--paper);
+  padding: 16px 18px;
+  font-size: 17px;
+}
+#dsh-inspect small {
+  font-size: 12px;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+#dsh-inspect .layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 29%) 1fr;
+  gap: 12px;
+  padding: 12px;
+}
+#dsh-inspect section {
+  background: var(--paper);
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+#dsh-inspect :is(input, select, textarea, button) {
+  font: inherit;
+  color: inherit;
+  accent-color: #008572;
+}
+#dsh-inspect :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  display: block;
+  margin-top: 5px;
+}
+#dsh-inspect :is(select, textarea, input[type="text"], button) {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 10px;
+}
+#dsh-inspect button {
+  cursor: pointer;
+  font-size: 13px;
+}
+#dsh-inspect button:hover {
+  border-color: #00967d;
+}
+#dsh-inspect button#run {
+  background: #006f60;
+  color: white;
+  padding: 10px;
+  font-weight: 600;
+}
+#dsh-inspect button#run:disabled {
+  opacity: 1;
+  background: #43665f;
+}
+#dsh-inspect canvas,
+#dsh-inspect img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
+}
+#dsh-inspect canvas {
+  touch-action: none;
+  cursor: crosshair;
+}
+#dsh-inspect canvas,
+#dsh-inspect img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(320px, 40vh);
+  align-self: center;
+  margin-inline: auto;
+}
+#dsh-inspect #gallery {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+#dsh-inspect [hidden] {
+  display: none !important;
+}
+#dsh-inspect .push {
+  margin-left: auto;
+}
+#dsh-inspect .note {
+  background: var(--soft);
+  padding: 10px;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+#dsh-inspect .tag {
+  background: light-dark(#dcf6ee, #15453f);
+  color: light-dark(#00604d, #abf6e1);
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  #dsh-inspect .layout {
+    grid-template-columns: 1fr;
+  }
+}
+#dsh-inspect #stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--soft);
+  padding: 8px;
+  border-radius: 12px;
+}
+#dsh-inspect #stage button {
+  font-size: 24px;
+  line-height: 1;
+  padding: 12px 8px;
+}
+#dsh-inspect #stage canvas {
+  max-width: calc(100% - 80px);
+  flex: none;
+}
+#dsh-inspect #queue {
+  display: grid;
+  grid-auto-rows: 38px;
+  gap: 4px;
+  max-height: 122px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+#dsh-inspect #queue:empty {
+  display: none;
+}
+#dsh-inspect #queue div {
+  display: flex;
+  gap: 4px;
+}
+#dsh-inspect .strict {
+  position: relative;
+}
+#dsh-inspect #help {
+  padding: 0;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  font: bold 12px system-ui;
+  cursor: help;
+  margin: 0 6px;
+}
+#dsh-inspect #guidance {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  top: 22px;
+  left: 0;
+  width: min(290px, 72vw);
+  padding: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 5px 22px #0002;
+  line-height: 1.55;
+  color: var(--ink);
+}
+#dsh-inspect #help:is(:hover, :focus) + #guidance,
+#dsh-inspect #guidance:hover {
+  display: grid;
+  gap: 7px;
+}
+#dsh-inspect #guidance strong {
+  color: light-dark(#006f60, #80e2cb);
+}
+#dsh-inspect #queue .item {
+  text-align: left;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#dsh-inspect #queue [aria-current="true"] {
+  border-color: #008572;
+  background: var(--soft);
+}
+#dsh-inspect details button {
+  margin: 4px 0;
+  text-align: left;
+  width: 100%;
+}
+#dsh-inspect #gallery {
+  display: block;
+}
+#dsh-inspect #stage.large {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #13222a;
+}
+#dsh-inspect #stage.large canvas {
+  max-height: 88vh;
+  width: auto;
+}
+#dsh-inspect #closeZoom {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 14px !important;
+}
+
+#dsh-inspect button:disabled {
+  opacity: 0.55;
+}
+#dsh-inspect {
+  margin: 16px auto;
+  max-width: 1360px;
+}

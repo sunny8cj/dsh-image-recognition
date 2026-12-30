@@ -23,6 +23,6 @@
 
 ## 开发
 
-使用 Node.js 22 或更高版本。修改 src/workbench.html 或 src/client.js 后运行 node build.mjs，再运行 node test.mjs 和 npm pack。lib/index.js 提供宿主端识别接口。测试使用模拟模型，不消耗平台额度。仓库包含构建产物，可直接安装。
+使用 Node.js 22 或更高版本。首次开发运行 npm ci。src/client.js 注册 DSH 插件，src/Workbench.jsx 定义 React 组件，src/editor.js 管理画布与批量识别，src/workbench.css 控制样式。修改后运行 npm run build、npm test 和 npm pack。运行时使用 DSH 提供的 React。lib/index.js 提供宿主端识别接口。测试使用模拟模型，不消耗平台额度。仓库包含构建产物，可直接安装。
 
 代码采用 [MIT 许可证](LICENSE)。内置配电箱巡检示例照片及截图中的照片不在代码的 MIT 授权范围内。本项目由社区独立开发。

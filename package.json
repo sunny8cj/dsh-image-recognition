@@ -46,5 +46,11 @@
     "dsh-plugin",
     "image-recognition",
     "inspection"
-  ]
+  ],
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "jsdom": "^26.0.0"
+  }
 }
